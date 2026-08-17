@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rock Paper Scissors - Ultra Dark Edition</title>
+  <meta name="description" content="A futuristic dark-themed Rock Paper Scissors game featuring sleek glassmorphism UI, showdown animations, sound FX, win streaks, and best-of-5 modes.">
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #090d16;
+      --bg-card: rgba(21, 29, 46, 0.65);
+      --bg-card-hover: rgba(33, 45, 71, 0.85);
+      --border-color: rgba(255, 255, 255, 0.12);
+      --border-glow: rgba(0, 242, 254, 0.4);
+      
+      --accent-cyan: #00f2fe;
+      --accent-blue: #4facfe;
+      --accent-purple: #7f00ff;
+      --accent-win: #00e676;
+      --accent-win-glow: rgba(0, 230, 118, 0.5);
+      --accent-loss: #ff5252;
+      --accent-loss-glow: rgba(255, 82, 82, 0.5);
+      --accent-tie: #ffb300;
+      --accent-tie-glow: rgba(255, 179, 0, 0.5);
+      
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --font-heading: 'Outfit', sans-serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(79, 172, 254, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(127, 0, 255, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(0, 242, 254, 0.05) 0%, transparent 60%);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.5rem 1rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Background Particle Canvas */
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    /* Container */
+    .container {
+      width: 100%;
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.75rem;
+      z-index: 2;
+    }
+
+    /* Header */
+    header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.5rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      font-size: 1.8rem;
+      animation: floatIcon 3s ease-in-out infinite;
+    }
+
+    @keyframes floatIcon {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-5px) rotate(5deg); }
+    }
+
+    h1 {
+      font-family: var(--font-heading);
+      font-weight: 800;
+      font-size: 1.6rem;
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #ffffff 0%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .mode-select {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 0.45rem 0.85rem;
+      border-radius: 12px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    .mode-select:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      font-size: 1.1rem;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.15);
+      transform: translateY(-2px);
+    }
+
+    /* Scoreboard */
+    .scoreboard {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1rem;
+    }
+
+    .score-card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1rem;
+      text-align: center;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .score-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .score-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .score-card:hover::before {
+      opacity: 1;
+    }
+
+    .score-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .score-value {
+      font-family: var(--font-heading);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .score-value.wins { color: var(--accent-win); }
+    .score-value.losses { color: var(--accent-loss); }
+    .score-value.ties { color: var(--accent-tie); }
+    .score-value.streak { color: var(--accent-cyan); }
+
+    /* Battle Arena */
+    .arena {
+      width: 100%;
+      background: var(--bg-card);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+      min-height: 240px;
+      justify-content: center;
+      position: relative;
+    }
+
+    .arena-display {
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      position: relative;
+    }
+
+    .fighter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.75rem;
+      width: 140px;
+    }
+
+    .fighter-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--text-muted);
+    }
+
+    .fighter-box {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.04);
+      border: 2px dashed rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+    }
+
+    .fighter-box img {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.5));
+    }
+
+    .fighter-box.active {
+      border: 3px solid var(--accent-cyan);
+      background: rgba(0, 242, 254, 0.1);
+      box-shadow: 0 0 25px var(--border-glow);
+    }
+
+    .fighter-box.winner {
+      border-color: var(--accent-win);
+      background: rgba(0, 230, 118, 0.15);
+      box-shadow: 0 0 30px var(--accent-win-glow);
+      animation: pulseWin 1.2s infinite alternate;
+    }
+
+    .fighter-box.loser {
+      border-color: var(--accent-loss);
+      background: rgba(255, 82, 82, 0.1);
+      opacity: 0.7;
+    }
+
+    @keyframes pulseWin {
+      from { transform: scale(1); box-shadow: 0 0 20px var(--accent-win-glow); }
+      to { transform: scale(1.08); box-shadow: 0 0 35px var(--accent-win-glow); }
+    }
+
+    .versus {
+      font-family: var(--font-heading);
+      font-weight: 900;
+      font-size: 1.8rem;
+      color: rgba(255, 255, 255, 0.2);
+      font-style: italic;
+    }
+
+    /* Outcome Banner */
+    .result-banner {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .result-text {
+      font-family: var(--font-heading);
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: 1px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .result-text.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .result-text.win {
+      color: var(--accent-win);
+      text-shadow: 0 0 15px var(--accent-win-glow);
+    }
+
+    .result-text.loss {
+      color: var(--accent-loss);
+      text-shadow: 0 0 15px var(--accent-loss-glow);
+    }
+
+    .result-text.tie {
+      color: var(--accent-tie);
+      text-shadow: 0 0 15px var(--accent-tie-glow);
+    }
+
+    /* Move Selection Cards */
+    .selection-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+    }
+
+    .moves-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .move-btn {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.5rem 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.85rem;
+      cursor: pointer;
+      outline: none;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .move-btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      padding: 2px;
+      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .move-btn:hover {
+      transform: translateY(-8px) scale(1.02);
+      background: var(--bg-card-hover);
+      box-shadow: 0 12px 30px rgba(0, 242, 254, 0.2);
+    }
+
+    .move-btn:hover::after {
+      opacity: 1;
+    }
+
+    .move-btn:active {
+      transform: translateY(-2px) scale(0.98);
+    }
+
+    .move-icon-wrapper {
+      width: 70px;
+      height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.4));
+      transition: transform 0.3s ease;
+    }
+
+    .move-icon-wrapper img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .move-btn:hover .move-icon-wrapper {
+      transform: scale(1.15) rotate(-5deg);
+    }
+
+    .move-name {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    .key-hint {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.08);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Actions Footer */
+    .actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      padding: 0.65rem 1.25rem;
+      border-radius: 12px;
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary:hover {
+      color: var(--text-main);
+      border-color: rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 2rem;
+      max-width: 400px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      transform: scale(0.9);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-title {
+      font-family: var(--font-heading);
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal-desc {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.5;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+    }
+
+    .btn-danger {
+      background: var(--accent-loss);
+      color: white;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-danger:hover {
+      box-shadow: 0 0 15px var(--accent-loss-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Shaking animation during countdown */
+    @keyframes shakeLeft {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-15deg); }
+      75% { transform: rotate(15deg); }
+    }
+
+    @keyframes shakeRight {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(15deg); }
+      75% { transform: rotate(-15deg); }
+    }
+
+    .shaking-left {
+      animation: shakeLeft 0.3s infinite;
+    }
+
+    .shaking-right {
+      animation: shakeRight 0.3s infinite;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .scoreboard {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .moves-grid {
+        grid-template-columns: 1fr;
+      }
+      .move-btn {
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 1rem 1.5rem;
+      }
+      .move-icon-wrapper {
+        width: 48px;
+        height: 48px;
+        font-size: 2rem;
+      }
+      .fighter {
+        width: 100px;
+      }
+      .fighter-box {
+        width: 85px;
+        height: 85px;
+        font-size: 2.2rem;
+      }
+      .fighter-box img {
+        width: 45px;
+        height: 45px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="container">
+    <!-- Header -->
+    <header>
+      <div class="brand">
+        <span class="brand-icon">⚡</span>
+        <h1>Rock Paper Scissors</h1>
+      </div>
+      <div class="header-controls">
+        <select id="game-mode" class="mode-select" aria-label="Game Mode">
+          <option value="classic">Classic Mode</option>
+          <option value="bestOf5">Best of 5</option>
+        </select>
+        <button id="sound-toggle" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <!-- Scoreboard -->
+    <div class="scoreboard">
+      <div class="score-card">
+        <div class="score-label">Wins</div>
+        <div class="score-value wins" id="score-wins">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Losses</div>
+        <div class="score-value losses" id="score-losses">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Ties</div>
+        <div class="score-value ties" id="score-ties">0</div>
+      </div>
+      <div class="score-card">
+        <div class="score-label">Streak 🔥</div>
+        <div class="score-value streak" id="score-streak">0</div>
+      </div>
+    </div>
+
+    <!-- Battle Arena -->
+    <div class="arena">
+      <div class="arena-display">
+        <!-- Player Choice -->
+        <div class="fighter">
+          <span class="fighter-title">You</span>
+          <div class="fighter-box" id="player-box">
+            <span id="player-emoji">❓</span>
+          </div>
+        </div>
+
+        <div class="versus">VS</div>
+
+        <!-- Computer Choice -->
+        <div class="fighter">
+          <span class="fighter-title">CPU</span>
+          <div class="fighter-box" id="computer-box">
+            <span id="computer-emoji">❓</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result Banner -->
+      <div class="result-banner">
+        <div class="result-text" id="result-text">Pick your move to start!</div>
+      </div>
+    </div>
+
+    <!-- Selection Grid -->
+    <div style="width: 100%; text-align: center;">
+      <span class="selection-title">Choose Your Weapon</span>
+    </div>
+
+    <div class="moves-grid">
+      <!-- Rock -->
+      <button class="move-btn" onclick="playerGame('rock')" id="btn-rock">
+        <div class="move-icon-wrapper">
+          <img src="rock-emoji.png" alt="Rock" onerror="this.remove(); document.getElementById('rock-fallback').style.display='inline';">
+          <span id="rock-fallback" style="display:none;">🪨</span>
+        </div>
+        <span class="move-name">Rock</span>
+        <span class="key-hint">Press R</span>
+      </button>
+
+      <!-- Paper -->
+      <button class="move-btn" onclick="playerGame('paper')" id="btn-paper">
+        <div class="move-icon-wrapper">
+          <img src="paper-emoji.png" alt="Paper" onerror="this.remove(); document.getElementById('paper-fallback').style.display='inline';">
+          <span id="paper-fallback" style="display:none;">📄</span>
+        </div>
+        <span class="move-name">Paper</span>
+        <span class="key-hint">Press P</span>
+      </button>
+
+      <!-- Scissors -->
+      <button class="move-btn" onclick="playerGame('scissor')" id="btn-scissor">
+        <div class="move-icon-wrapper">
+          <img src="scissor-emoji.png" alt="Scissors" onerror="this.remove(); document.getElementById('scissor-fallback').style.display='inline';">
+          <span id="scissor-fallback" style="display:none;">✂️</span>
+        </div>
+        <span class="move-name">Scissors</span>
+        <span class="key-hint">Press S</span>
+      </button>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+      <button class="btn-secondary" onclick="openResetModal()">
+        <span>🔄</span> Reset Score
+      </button>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div class="modal-overlay" id="reset-modal">
+    <div class="modal">
+      <div class="modal-title">Reset Score?</div>
+      <div class="modal-desc">This will erase all your stored wins, losses, ties, and win streak history.</div>
+      <div class="modal-btns">
+        <button class="btn-secondary" onclick="closeResetModal()">Cancel</button>
+        <button class="btn-danger" onclick="confirmReset()">Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. GAME STATE & LOCAL STORAGE
+       ========================================================================== */
+    let score = JSON.parse(localStorage.getItem('rps_score')) || {
+      wins: 0,
+      losses: 0,
+      ties: 0,
+      streak: 0
+    };
+
+    let soundEnabled = JSON.parse(localStorage.getItem('rps_sound')) ?? true;
+    let isPlayingAnimation = false;
+
+    const moveMap = {
+      rock: { emoji: '🪨', image: 'rock-emoji.png', name: 'Rock' },
+      paper: { emoji: '📄', image: 'paper-emoji.png', name: 'Paper' },
+      scissor: { emoji: '✂️', image: 'scissor-emoji.png', name: 'Scissors' }
+    };
+
+    // Update Initial UI
+    updateScoreUI();
+    updateSoundBtnUI();
+
+    /* ==========================================================================
+       2. AUDIO SYNTHESIZER (Web Audio API - Zero External Dependencies)
+       ========================================================================== */
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'hover') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.05);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.05);
+      } else if (type === 'click') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      } else if (type === 'win') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.2); // G5
+        osc.frequency.setValueAtTime(1046.50, now + 0.3); // C6
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+        osc.start(now);
+        osc.stop(now + 0.5);
+      } else if (type === 'loss') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.exponentialRampToValueAtTime(120, now + 0.35);
+        gain.gain.setValueAtTime(0.2, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+        osc.start(now);
+        osc.stop(now + 0.35);
+      } else if (type === 'tie') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(400, now);
+        osc.frequency.setValueAtTime(400, now + 0.12);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+    }
+
+    // Toggle Sound
+    document.getElementById('sound-toggle').addEventListener('click', () => {
+      soundEnabled = !soundEnabled;
+      localStorage.setItem('rps_sound', JSON.stringify(soundEnabled));
+      updateSoundBtnUI();
+      if (soundEnabled) playSound('click');
+    });
+
+    function updateSoundBtnUI() {
+      const btn = document.getElementById('sound-toggle');
+      btn.innerHTML = soundEnabled ? '🔊' : '🔇';
+      btn.style.opacity = soundEnabled ? '1' : '0.5';
+    }
+
+    /* ==========================================================================
+       3. CORE GAME LOGIC
+       ========================================================================== */
+    function pickComputerMove() {
+      const randomNumber = Math.random();
+      if (randomNumber >= 0 && randomNumber < 1 / 3) return 'rock';
+      if (randomNumber >= 1 / 3 && randomNumber < 2 / 3) return 'paper';
+      return 'scissor';
+    }
+
+    function playerGame(playerMove) {
+      if (isPlayingAnimation) return;
+      isPlayingAnimation = true;
+
+      playSound('click');
+
+      const computerMove = pickComputerMove();
+      const playerBox = document.getElementById('player-box');
+      const computerBox = document.getElementById('computer-box');
+      const playerEmoji = document.getElementById('player-emoji');
+      const computerEmoji = document.getElementById('computer-emoji');
+      const resultText = document.getElementById('result-text');
+
+      // Reset Box Classes & Text
+      playerBox.className = 'fighter-box active shaking-left';
+      computerBox.className = 'fighter-box active shaking-right';
+      playerEmoji.innerHTML = '✊';
+      computerEmoji.innerHTML = '✊';
+
+      resultText.className = 'result-text';
+      resultText.innerHTML = 'Battle in progress...';
+
+      // 0.6s Clash Animation
+      setTimeout(() => {
+        playerBox.classList.remove('shaking-left');
+        computerBox.classList.remove('shaking-right');
+
+        // Render Moves
+        renderFighterMove(playerEmoji, playerMove);
+        renderFighterMove(computerEmoji, computerMove);
+
+        // Determine Winner
+        let result = '';
+        if (playerMove === computerMove) {
+          result = 'Tie';
+        } else if (
+          (playerMove === 'rock' && computerMove === 'scissor') ||
+          (playerMove === 'paper' && computerMove === 'rock') ||
+          (playerMove === 'scissor' && computerMove === 'paper')
+        ) {
+          result = 'You won';
+        } else {
+          result = 'You lost';
+        }
+
+        // Update Score & Highlights
+        if (result === 'You won') {
+          score.wins += 1;
+          score.streak += 1;
+          playerBox.classList.add('winner');
+          computerBox.classList.add('loser');
+          resultText.innerHTML = 'VICTORY! 🎉';
+          resultText.className = 'result-text show win';
+          playSound('win');
+          triggerConfetti();
+        } else if (result === 'You lost') {
+          score.losses += 1;
+          score.streak = 0;
+          computerBox.classList.add('winner');
+          playerBox.classList.add('loser');
+          resultText.innerHTML = 'DEFEAT ⚡';
+          resultText.className = 'result-text show loss';
+          playSound('loss');
+        } else {
+          score.ties += 1;
+          resultText.innerHTML = 'DRAW GAME 🤝';
+          resultText.className = 'result-text show tie';
+          playSound('tie');
+        }
+
+        // Save & Render Score
+        localStorage.setItem('rps_score', JSON.stringify(score));
+        updateScoreUI();
+
+        // Check Best of 5 mode
+        const mode = document.getElementById('game-mode').value;
+        if (mode === 'bestOf5') {
+          if (score.wins >= 3) {
+            setTimeout(() => {
+              alert('🏆 TOURNAMENT CHAMPION! You won Best of 5!');
+              resetScoreValues();
+            }, 500);
+          } else if (score.losses >= 3) {
+            setTimeout(() => {
+              alert('💀 GAME OVER! Computer won Best of 5.');
+              resetScoreValues();
+            }, 500);
+          }
+        }
+
+        isPlayingAnimation = false;
+      }, 600);
+    }
+
+    function renderFighterMove(element, moveKey) {
+      const moveData = moveMap[moveKey];
+      element.innerHTML = `<img src="${moveData.image}" alt="${moveData.name}" onerror="this.remove(); this.parentElement.innerHTML='${moveData.emoji}';">`;
+    }
+
+    function updateScoreUI() {
+      document.getElementById('score-wins').innerText = score.wins;
+      document.getElementById('score-losses').innerText = score.losses;
+      document.getElementById('score-ties').innerText = score.ties;
+      document.getElementById('score-streak').innerText = score.streak;
+    }
+
+    /* ==========================================================================
+       4. RESET SCORE & MODAL
+       ========================================================================== */
+    function openResetModal() {
+      playSound('hover');
+      document.getElementById('reset-modal').classList.add('active');
+    }
+
+    function closeResetModal() {
+      playSound('click');
+      document.getElementById('reset-modal').classList.remove('active');
+    }
+
+    function confirmReset() {
+      resetScoreValues();
+      closeResetModal();
+      playSound('click');
+    }
+
+    function resetScoreValues() {
+      score.wins = 0;
+      score.losses = 0;
+      score.ties = 0;
+      score.streak = 0;
+      localStorage.removeItem('rps_score');
+      updateScoreUI();
+      document.getElementById('result-text').innerHTML = 'Score Reset. Pick your move!';
+      document.getElementById('result-text').className = 'result-text show';
+      document.getElementById('player-box').className = 'fighter-box';
+      document.getElementById('computer-box').className = 'fighter-box';
+      document.getElementById('player-emoji').innerHTML = '❓';
+      document.getElementById('computer-emoji').innerHTML = '❓';
+    }
+
+    /* ==========================================================================
+       5. KEYBOARD CONTROLS
+       ========================================================================== */
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'r' || e.key === 'R') playerGame('rock');
+      if (e.key === 'p' || e.key === 'P') playerGame('paper');
+      if (e.key === 's' || e.key === 'S') playerGame('scissor');
+      if (e.key === 'm' || e.key === 'M') document.getElementById('sound-toggle').click();
+    });
+
+    // Hover Sound Listeners
+    document.querySelectorAll('.move-btn, .btn-secondary, .mode-select').forEach(btn => {
+      btn.addEventListener('mouseenter', () => playSound('hover'));
+    });
+
+    /* ==========================================================================
+       6. CONFETTI PARTICLE ENGINE (Native Canvas)
+       ========================================================================== */
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function triggerConfetti() {
+      const colors = ['#00f2fe', '#4facfe', '#00e676', '#ffd700', '#ff5252', '#7f00ff'];
+      for (let i = 0; i < 70; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height / 2,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 16,
+          vy: (Math.random() - 0.7) * 16,
+          rotation: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 10,
+          opacity: 1
+        });
+      }
+    }
+
+    function updateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.4; // gravity
+        p.opacity -= 0.015;
+        p.rotation += p.vRot;
+
+        if (p.opacity <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rotation * Math.PI) / 180);
+        ctx.globalAlpha = p.opacity;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size);
+        ctx.restore();
+      }
+      requestAnimationFrame(updateParticles);
+    }
+    updateParticles();
+  </script>
+</body>
+</html>
